@@ -1,0 +1,7 @@
+Las contraseñas corporativas deben tener al menos 12 caracteres e incluir mayúsculas, minúsculas, números y un símbolo. Se cambian cada 90 días y no se pueden repetir las últimas cinco. Nunca compartas tu contraseña, ni siquiera con el equipo de soporte: nadie de la empresa te la pedirá por correo ni por teléfono.
+
+Todas las cuentas tienen activada la verificación en dos pasos con una aplicación de autenticación en el celular. Si cambias de celular, pide a la Mesa de Ayuda que restablezca el segundo factor antes de borrar la aplicación del teléfono anterior.
+
+La VPN corporativa permite acceder a los sistemas internos desde fuera de la oficina. Para usarla se instala el cliente VPN desde el portal de software, se escribe la dirección vpn.nebula-andina.example y se inicia sesión con el usuario y la contraseña corporativos. Si la VPN no conecta, verifica primero tu conexión a internet y luego reinicia el cliente.
+
+Si olvidas tu contraseña o tu cuenta queda bloqueada después de cinco intentos fallidos, puedes restablecerla en el portal de autoservicio o llamar a la Mesa de Ayuda a la extensión 4040, de lunes a viernes de 7:00 a. m. a 7:00 p. m.

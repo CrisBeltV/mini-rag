@@ -1,0 +1,8 @@
+# Nunca subas tus claves
+.env
+
+# La base vectorial simulada se regenera con POST /index
+data/base_vectorial.json
+
+.venv/
+__pycache__/

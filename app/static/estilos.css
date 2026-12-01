@@ -1,0 +1,62 @@
+/* Estilos compartidos por las páginas de mini-rag (azul, morado y negro sobre blanco). */
+:root { --azul: #2563eb; --morado: #7c3aed; --negro: #111827; --gris: #6b7280; --borde: #e5e7eb; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, "Segoe UI", sans-serif; color: var(--negro); background: #fff; line-height: 1.5; }
+
+/* encabezado */
+header { padding: 16px 28px; border-bottom: 3px solid var(--morado); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+header h1 { margin: 0; font-size: 22px; } header h1 span { color: var(--azul); }
+header nav { display: flex; gap: 18px; }
+header nav a { color: var(--morado); font-weight: 600; text-decoration: none; }
+header nav a:hover { text-decoration: underline; }
+
+/* bloques y controles */
+main { max-width: 900px; margin: 0 auto; padding: 24px 28px 60px; display: grid; gap: 22px; }
+section { border: 1px solid var(--borde); border-radius: 10px; padding: 16px 20px; }
+h2 { margin: 0 0 10px; font-size: 16px; }
+h2 b { display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 50%; background: var(--morado); color: #fff; font-size: 12px; margin-right: 6px; }
+.fila { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+input { flex: 1; min-width: 220px; padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px; }
+select { padding: 8px; border: 1px solid #d1d5db; border-radius: 8px; }
+button { padding: 9px 16px; border: 0; border-radius: 8px; background: var(--azul); color: #fff; font-size: 14px; cursor: pointer; }
+button.secundario { background: var(--negro); }
+button:hover { background: var(--morado); } button:disabled { background: #9ca3af; cursor: wait; }
+
+/* mensajes */
+.nota { color: var(--gris); font-size: 13px; }
+.error { color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; padding: 8px 12px; border-radius: 8px; }
+.ok { color: #1e3a8a; background: #eff6ff; border: 1px solid #bfdbfe; padding: 8px 12px; border-radius: 8px; }
+.doc { font-weight: 600; color: var(--azul); }
+
+/* página principal: resultados */
+.respuesta { white-space: pre-wrap; padding: 12px 14px; background: #f5f3ff; border-left: 4px solid var(--morado); border-radius: 6px; margin-bottom: 12px; }
+.fuente { padding: 10px 12px; border: 1px solid var(--borde); border-radius: 8px; margin-top: 8px; font-size: 14px; }
+.fuente.bajo { opacity: .5; }
+.barra { position: relative; height: 8px; background: #f3f4f6; border-radius: 4px; margin: 6px 0; }
+.barra div { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--azul), var(--morado)); }
+.barra span { position: absolute; top: -3px; width: 2px; height: 14px; background: var(--negro); }
+details { margin-top: 12px; } summary { cursor: pointer; color: var(--morado); font-weight: 600; }
+pre { white-space: pre-wrap; background: var(--negro); color: #e5e7eb; padding: 12px; border-radius: 8px; font-size: 12px; max-height: 380px; overflow: auto; }
+
+/* visor de documentos */
+.resumen { padding: 10px 28px; background: #f5f3ff; font-size: 14px; border-bottom: 1px solid var(--borde); }
+.resumen b { color: var(--morado); }
+.visor { display: grid; grid-template-columns: 280px 1fr; min-height: calc(100vh - 110px); }
+@media (max-width: 760px) { .visor { grid-template-columns: 1fr; } }
+.visor aside { border-right: 1px solid var(--borde); padding: 14px; background: #fafafa; }
+.item-doc { display: block; width: 100%; text-align: left; background: #fff; color: var(--negro); border: 1px solid var(--borde); margin-bottom: 8px; padding: 10px 12px; }
+.item-doc small { display: block; color: var(--gris); }
+.item-doc:hover { background: #eff6ff; border-color: var(--azul); }
+.item-doc.activo { background: var(--morado); border-color: var(--morado); color: #fff; }
+.item-doc.activo small { color: #ede9fe; }
+.contenido { padding: 22px 32px 60px; max-width: 1000px; }
+.contenido h2 { font-size: 20px; margin-bottom: 4px; }
+.pestanas { display: flex; gap: 4px; border-bottom: 2px solid var(--borde); margin: 16px 0; }
+.pestanas button { background: none; color: var(--gris); border-radius: 8px 8px 0 0; font-weight: 600; }
+.pestanas button.activo { color: var(--morado); box-shadow: inset 0 -3px 0 var(--morado); }
+.pestanas button:hover { background: #f5f3ff; }
+.texto-doc { white-space: pre-wrap; font-size: 15px; line-height: 1.7; max-width: 75ch; }
+.trozos { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.trozo { font-size: 14px; border: 1px solid var(--borde); border-top: 4px solid var(--azul); border-radius: 8px; padding: 10px 12px; }
+.trozo .cab { display: flex; justify-content: space-between; font-size: 12px; color: var(--gris); margin-bottom: 6px; }
+.trozo .cab b { color: var(--morado); }

@@ -1,0 +1,7 @@
+# Versiones exactas con las que se probó el proyecto (Python 3.11).
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+numpy==2.4.6
+openai==3.61.0
+python-dotenv==1.2.4
+sentence-transformers==6.3.0

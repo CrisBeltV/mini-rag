@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mini-rag</title>
+<link rel="stylesheet" href="/static/estilos.css">
+</head>
+<body>
+<header>
+  <h1><span>mini-rag</span> · un RAG por dentro</h1>
+  <nav>
+    <a href="/visor" target="_blank">Documentos cargados ↗</a>
+    <a href="/docs" target="_blank">Swagger ↗</a>
+  </nav>
+</header>
+
+<main>
+  <section>
+    <h2><b>1</b>Estado e indexación</h2>
+    <div class="fila">
+      <button id="btnIndexar">Indexar documentos</button>
+      <span class="nota" id="estado">Consultando estado…</span>
+    </div>
+    <div id="salidaIndexar" style="margin-top:10px"></div>
+  </section>
+
+  <section>
+    <h2><b>2</b>Pregunta</h2>
+    <div class="fila">
+      <input id="pregunta" placeholder="Ej.: ¿Cuántos días de vacaciones tengo al año?">
+      <label class="nota">k <select id="k"><option>1</option><option>2</option><option selected>3</option><option>5</option></select></label>
+      <button id="btnBuscar" class="secundario">Buscar (solo recuperación)</button>
+      <button id="btnPreguntar">Preguntar al modelo</button>
+    </div>
+    <p class="nota">Prueba también: "¿Cuál es la receta del ajiaco santafereño?" y "Va a nacer mi hijo, ¿cuánto tiempo me dan?"</p>
+  </section>
+
+  <section>
+    <h2><b>3</b>Resultado</h2>
+    <div id="salida" class="nota">Aquí aparecerá la respuesta.</div>
+  </section>
+</main>
+
+<script src="/static/comun.js"></script>
+<script>
+// Ejecuta una acción con los botones bloqueados y muestra cualquier error en "destino".
+async function ejecutar(destino, accion) {
+  document.querySelectorAll("button").forEach((b) => (b.disabled = true));
+  try { await accion(); }
+  catch (e) { destino.innerHTML = `<div class="error">${esc(e.message)}</div>`; }
+  finally { document.querySelectorAll("button").forEach((b) => (b.disabled = false)); }
+}
+
+const verJson = (sobre) => `<details><summary>Ver la respuesta JSON de la API</summary><pre>${esc(JSON.stringify(sobre, null, 2))}</pre></details>`;
+
+// Tarjeta de un trozo recuperado. Si se pasa el umbral, la barra muestra su posición.
+function tarjetaFuente(f, umbral) {
+  return `<div class="fuente ${f.supera_umbral ? "" : "bajo"}">
+    <span class="doc">${esc(f.documento)}</span> · trozo ${f.id} · puntaje <b>${f.puntaje.toFixed(3)}</b>
+    ${f.supera_umbral ? "" : " <span class='nota'>(bajo el umbral)</span>"}
+    <div class="barra"><div style="width:${Math.max(0, f.puntaje) * 100}%"></div>${umbral == null ? "" : `<span style="left:${umbral * 100}%"></span>`}</div>
+    ${esc(f.texto)}</div>`;
+}
+
+async function cargarEstado() {
+  const d = (await llamarApi("GET", "/health")).datos;
+  $("estado").textContent = `Chat: ${d.chat} · Embeddings: ${d.embeddings} · Trozos indexados: ${d.trozos_indexados}`;
+}
+
+function leerPregunta() {
+  const q = $("pregunta").value.trim();
+  if (!q) throw new Error("Escribe una pregunta.");
+  return { q, k: Number($("k").value) };
+}
+
+$("btnIndexar").onclick = () => ejecutar($("salidaIndexar"), async () => {
+  $("salidaIndexar").innerHTML = "<span class='nota'>Indexando… (la primera vez descarga el modelo de embeddings)</span>";
+  const sobre = await llamarApi("POST", "/index");
+  $("salidaIndexar").innerHTML = `<div class="ok">${esc(sobre.mensaje)}: cada uno es un vector de ${sobre.datos.dimension} números.
+    <a href="/visor" target="_blank">Ver los documentos y sus trozos ↗</a></div>`;
+  await cargarEstado();
+});
+
+$("btnBuscar").onclick = () => ejecutar($("salida"), async () => {
+  const sobre = await llamarApi("POST", "/search", leerPregunta());
+  const d = sobre.datos;
+  $("salida").innerHTML = `<div class="nota">${esc(sobre.mensaje)}. La línea negra de cada barra es el umbral (${d.umbral}).</div>`
+    + d.resultados.map((f) => tarjetaFuente(f, d.umbral)).join("") + verJson(sobre);
+});
+
+$("btnPreguntar").onclick = () => ejecutar($("salida"), async () => {
+  const peticion = leerPregunta();
+  $("salida").innerHTML = "<span class='nota'>Buscando trozos y preguntando al modelo…</span>";
+  const sobre = await llamarApi("POST", "/chat", peticion);
+  const d = sobre.datos;
+  const prompt = d.prompt_enviado
+    ? d.prompt_enviado.map((m) => `### ${m.role}\n${m.content}`).join("\n\n")
+    : "(No se llamó al modelo: ningún trozo superó el umbral.)";
+  $("salida").innerHTML = `<div class="respuesta">${esc(d.respuesta)}</div>`
+    + `<b>Fuentes usadas:</b> ${d.fuentes.length ? "" : "ninguna"}`
+    + d.fuentes.map((f) => tarjetaFuente(f, null)).join("")
+    + `<details><summary>Ver el prompt exacto enviado al modelo</summary><pre>${esc(prompt)}</pre></details>`
+    + verJson(sobre);
+});
+
+$("pregunta").addEventListener("keydown", (e) => { if (e.key === "Enter") $("btnPreguntar").click(); });
+
+cargarEstado().catch((e) => { $("estado").textContent = "No pude conectar con la API: " + e.message; });
+</script>
+</body>
+</html>

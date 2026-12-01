@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mini-rag · Documentos cargados</title>
+<link rel="stylesheet" href="/static/estilos.css">
+</head>
+<body>
+<header>
+  <h1><span>mini-rag</span> · Documentos cargados</h1>
+  <nav>
+    <a href="/">← Volver al RAG</a>
+    <a href="/docs" target="_blank">Swagger ↗</a>
+  </nav>
+</header>
+
+<div class="resumen" id="resumen">Cargando documentos…</div>
+
+<div class="visor">
+  <aside id="lista"></aside>
+  <div class="contenido" id="contenido">
+    <p class="nota">Elige un documento de la lista para ver su contenido.</p>
+  </div>
+</div>
+
+<script src="/static/comun.js"></script>
+<script>
+let documentos = [];   // lo que devuelve GET /documents
+let actual = 0;        // documento seleccionado
+let pestana = "texto"; // "texto" o "trozos"
+
+async function cargar() {
+  const sobre = await llamarApi("GET", "/documents");
+  documentos = sobre.datos;
+  const totalTrozos = documentos.reduce((n, d) => n + d.trozos.length, 0);
+  $("resumen").innerHTML = `<b>${documentos.length}</b> documentos en <code>data/docs</code> · `
+    + (totalTrozos
+      ? `<b>${totalTrozos}</b> trozos guardados en la base vectorial. Esto es todo lo que el RAG puede consultar.`
+      : `todavía no están indexados: vuelve a la página principal y pulsa «Indexar documentos».`);
+  $("lista").innerHTML = documentos.map((d, i) => `
+    <button class="item-doc" data-i="${i}">${esc(d.nombre)}
+      <small>${d.trozos.length} trozos · ${d.caracteres.toLocaleString("es")} caracteres</small></button>`).join("");
+  $("lista").querySelectorAll("button").forEach((b) => (b.onclick = () => { actual = Number(b.dataset.i); mostrar(); }));
+  mostrar();
+}
+
+function mostrar() {
+  const d = documentos[actual];
+  if (!d) return;
+  $("lista").querySelectorAll("button").forEach((b) => b.classList.toggle("activo", Number(b.dataset.i) === actual));
+
+  const cuerpo = pestana === "texto"
+    ? `<div class="texto-doc">${esc(d.texto)}</div>`
+    : d.trozos.length
+      ? `<p class="nota">Así quedó partido el documento. Cada trozo se convirtió en un vector y es lo que la búsqueda compara con la pregunta.</p>
+         <div class="trozos">${d.trozos.map((t) => `
+           <div class="trozo"><div class="cab"><b>trozo ${t.id}</b><span>${t.texto.length} caracteres</span></div>${esc(t.texto)}</div>`).join("")}</div>`
+      : `<p class="nota">Este documento todavía no está indexado.</p>`;
+
+  $("contenido").innerHTML = `
+    <h2>${esc(d.nombre)}</h2>
+    <div class="nota">data/docs/${esc(d.nombre)} · ${d.caracteres.toLocaleString("es")} caracteres · ${d.trozos.length} trozos</div>
+    <div class="pestanas">
+      <button data-p="texto" class="${pestana === "texto" ? "activo" : ""}">Texto original</button>
+      <button data-p="trozos" class="${pestana === "trozos" ? "activo" : ""}">Trozos (${d.trozos.length})</button>
+    </div>
+    ${cuerpo}`;
+  $("contenido").querySelectorAll(".pestanas button").forEach((b) => (b.onclick = () => { pestana = b.dataset.p; mostrar(); }));
+}
+
+cargar().catch((e) => { $("resumen").innerHTML = `<span class="error">${esc(e.message)}</span>`; });
+</script>
+</body>
+</html>
